@@ -60,13 +60,20 @@ export default function CNSectionPanel({
   extraCard = null,
   linkFolders = null,
   hiddenCategoryNames = [],
+  directLinkCards = [],
 }) {
   const { permissions } = useAuth()
   const canDelete = canUploadFiles(permissions)
   const { openFileViewer } = useFileViewer()
 
   const { loading, error, cats: allCats, reload, deleteCard } = useCNSectionLoader(sectionName)
-  const cats = allCats.filter((cat) => !hiddenCategoryNames.includes(cat.name.trim().toLowerCase()))
+  // directLinkCards: [{ name, desc, url }] — top-level cards that open one external link straight away (no pop-up). A real
+  // content_nodes card of the same name is hidden so the grid never shows it twice.
+  const directNames = directLinkCards.map((d) => d.name.trim().toLowerCase())
+  const cats = allCats.filter((cat) => {
+    const n = cat.name.trim().toLowerCase()
+    return !hiddenCategoryNames.includes(n) && !directNames.includes(n)
+  })
   const [openModule, setOpenModule] = useState(null) // { id, name } | null
   const [uploadOpen, setUploadOpen] = useState(false)
   const [deletingFileId, setDeletingFileId] = useState(null)
@@ -131,6 +138,9 @@ export default function CNSectionPanel({
               />
             )
           })}
+          {directLinkCards.map((d) => (
+            <DocCard key={d.name} icon={FOLDER_ICON} name={d.name} desc={d.desc} meta="🔗 Opens in Google Drive" onClick={() => openExternal(d.url)} />
+          ))}
         </div>
       )}
 

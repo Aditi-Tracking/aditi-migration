@@ -18,6 +18,15 @@ const MARKETING_LINK_FOLDERS = {
   ],
 }
 
+// Top-level cards that open one Google Drive folder directly on click (no inner list).
+const MARKETING_DIRECT_CARDS = [
+  {
+    name: 'Brand Guidelines',
+    desc: 'Brand Guidelines — logos, colours and brand resources in one place.',
+    url: 'https://drive.google.com/drive/folders/10Kt3W1I9EsSPBgCa_NKrGwurylih123A',
+  },
+]
+
 // Ported from old-portal/js/marketing.js's loadMarketingCounts — despite the
 // source having "known-cards-first" and quiz-tab logic, the actual live
 // HTML has no static cards to hardcode-order and the quiz/Assessment tab is
@@ -26,5 +35,13 @@ const MARKETING_LINK_FOLDERS = {
 // the same plain content-nodes grid as Sales/After Sales/IT Admin — see
 // MIGRATION-NOTES.md's "Dead code observed" note for what was NOT ported.
 export default function MarketingPanel() {
-  return <CNSectionPanel sectionName="Marketing" title="Marketing" breadcrumb="Home › Marketing" linkFolders={MARKETING_LINK_FOLDERS} />
+  return (
+    <CNSectionPanel
+      sectionName="Marketing"
+      title="Marketing"
+      breadcrumb="Home › Marketing"
+      linkFolders={MARKETING_LINK_FOLDERS}
+      directLinkCards={MARKETING_DIRECT_CARDS}
+    />
+  )
 }
