@@ -99,16 +99,17 @@ export const RU_CALL_ATTACHMENT_MAX_COUNT = 5 // soft client-side cap — Storag
 // always shown and aren't part of this list. Visibility is a display
 // preference only, persisted client-side, not synced server-side.
 export const RU_COLUMNS = [
+  // This array's order IS the column order on screen: Billing Name, Assigned To, Current Outstanding, Total Outstanding, Received Amount, then the rest.
   { key: 'assigned_to', label: 'Assigned To' },
+  { key: 'current_outstanding', label: 'Current Outstanding', align: 'right' },
+  { key: 'outstanding', label: 'Total Outstanding', align: 'right' },
+  { key: 'recovered_amount', label: 'Received Amount', align: 'right' },
   { key: 'city', label: 'City' },
   { key: 'contact_person', label: 'Contact Person' },
   { key: 'contact_number', label: 'Contact Number' },
   { key: 'frequency', label: 'Frequency' },
-  { key: 'outstanding', label: 'Outstanding', align: 'right' },
   { key: 'last_call', label: 'Last Call' },
   { key: 'crm_status', label: 'Status' },
-  { key: 'recovered_amount', label: 'Received Amount', align: 'right' },
-  { key: 'current_outstanding', label: 'Current Outstanding', align: 'right' },
 ]
 const COLUMNS_STORAGE_KEY = 'ru_my_customers_columns_v1'
 
