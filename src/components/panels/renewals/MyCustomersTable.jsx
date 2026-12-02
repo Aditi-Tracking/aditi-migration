@@ -114,7 +114,7 @@ export default function MyCustomersTable({
     onCallSaved(customerId, info)
   }
 
-  const colCount = 1 + columns.length + 1 + dates.length
+  const colCount = 1 + columns.length + 1 + 1 + dates.length // Billing Name + optional columns + Call + Action + dates
 
   return (
     <div>
@@ -124,19 +124,23 @@ export default function MyCustomersTable({
             <Th sortable={RU_SORTABLE_KEYS.has('billing_name')} sortKey="billing_name" activeSortKey={sortKey} sortDir={sortDir} onSort={onSort}>
               Billing Name
             </Th>
-            {columns.map((col) => (
-              <Th
-                key={col.key}
-                sortable={RU_SORTABLE_KEYS.has(col.key)}
-                sortKey={col.key}
-                align={col.align}
-                activeSortKey={sortKey}
-                sortDir={sortDir}
-                onSort={onSort}
-              >
-                {col.label}
-              </Th>
-            ))}
+            {(() => {
+              const [beforeCols, afterCols] = splitAtStatus(columns)
+              const th = (col) => (
+                <Th
+                  key={col.key}
+                  sortable={RU_SORTABLE_KEYS.has(col.key)}
+                  sortKey={col.key}
+                  align={col.align}
+                  activeSortKey={sortKey}
+                  sortDir={sortDir}
+                  onSort={onSort}
+                >
+                  {col.label}
+                </Th>
+              )
+              return [...beforeCols.map(th), <Th key="__call" align="center">Call</Th>, ...afterCols.map(th)]
+            })()}
             <Th align="center">Action</Th>
             {dates.map((d) => (
               <th key={d} className="px-1.5 py-1.5 text-center whitespace-nowrap">
@@ -187,12 +191,20 @@ function CategoryCard({ category, freq, count, start, end, children }) {
   }, [start, end])
 
   return (
-    <div className="mb-5">
+    // Tighter cell padding for THIS table only (the shared Th/Td default is px-3.5), so more columns fit without sideways scrolling.
+    <div className="mb-5 [&_th]:px-2! [&_td]:px-2!">
       <Table ref={scrollRef} title={`${category} (${count})${freq ? ` — ${freq}` : ''}`}>
         {children}
       </Table>
     </div>
   )
+}
+
+// The Call button column sits just BEFORE the Status column (or after the last visible column when Status is hidden).
+// The header and the rows both use this, so they always agree.
+function splitAtStatus(columns) {
+  const i = columns.findIndex((col) => col.key === 'crm_status')
+  return i === -1 ? [columns, []] : [columns.slice(0, i), columns.slice(i)]
 }
 
 function CustomerRow({
@@ -216,30 +228,35 @@ function CustomerRow({
   return (
     <>
       <Tr zebra={false} striped={striped} onClick={onOpenDetail}>
-        <Td className="max-w-[220px] truncate" title={c.billing_name || ''}>
+        <Td className="max-w-[140px] truncate" title={c.billing_name || ''}>
           {c.billing_name}
         </Td>
-        {columns.map((col) => (
+        {splitAtStatus(columns)[0].map((col) => (
+          <ColumnCell key={col.key} colKey={col.key} customer={c} persons={persons} onStatusChange={onStatusChange} afterMutation={afterMutation} />
+        ))}
+        {/* Logging a call requires attributing it to a real crm_persons
+            row (collection_calls.called_by is NOT NULL) — MIS/owner
+            accounts don't have one, so there's nothing valid to log the
+            call under. The cell is still drawn (empty) so the columns line up. */}
+        <Td align="center" className="whitespace-nowrap">
+          {crmPerson && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                onToggleCallPanel()
+              }}
+              className="rounded-lg border border-primary/40 bg-primary-tint text-primary font-bold text-[11.5px] px-3 py-1"
+            >
+              Call
+            </button>
+          )}
+        </Td>
+        {splitAtStatus(columns)[1].map((col) => (
           <ColumnCell key={col.key} colKey={col.key} customer={c} persons={persons} onStatusChange={onStatusChange} afterMutation={afterMutation} />
         ))}
         <Td align="center" className="whitespace-nowrap">
           <div className="inline-flex items-center gap-1.5">
-            {/* Logging a call requires attributing it to a real crm_persons
-                row (collection_calls.called_by is NOT NULL) — MIS/owner
-                accounts don't have one, so there's nothing valid to log the
-                call under. */}
-            {crmPerson && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onToggleCallPanel()
-                }}
-                className="rounded-lg border border-primary/40 bg-primary-tint text-primary font-bold text-[11.5px] px-3 py-1"
-              >
-                Call
-              </button>
-            )}
             {/* Every row visible in My Customers is already one the current
                 viewer can act on (the fetch itself is pre-scoped unless
                 MIS/full-access) — no extra per-row permission check needed
@@ -286,7 +303,7 @@ function ColumnCell({ colKey, customer: c, persons, onStatusChange, afterMutatio
     case 'assigned_to': {
       const name = assignedPersonName(c, persons) || '— Unassigned —'
       return (
-        <Td className="max-w-[130px] truncate" title={name}>
+        <Td className="max-w-[90px] truncate" title={name}>
           {name}
         </Td>
       )
@@ -302,7 +319,7 @@ function ColumnCell({ colKey, customer: c, persons, onStatusChange, afterMutatio
             afterMutation(c.id, (row) => ({ ...row, [colKey]: v || null }))
           }}
           className="px-2.5 py-1.5"
-          inputClassName="max-w-[140px] truncate"
+          inputClassName={colKey === 'contact_number' ? 'w-[118px]! whitespace-nowrap' : 'max-w-[120px] truncate'}
         />
       )
     case 'frequency':
@@ -341,11 +358,11 @@ function StatusCell({ customer: c, onStatusChange }) {
   const opt = RU_CRM_STATUS_OPTIONS.find((o) => o.value === current)
   const color = opt ? opt.color : '#9aa3b2'
   return (
-    <td className="px-2.5 py-1.5" onClick={(e) => e.stopPropagation()}>
+    <td className="px-2 py-1.5" onClick={(e) => e.stopPropagation()}>
       <select
         value={current}
         onChange={(e) => onStatusChange(c.id, e.target.value)}
-        className="min-w-[172px] w-full box-border px-2 py-1 rounded-full text-[11.5px] font-bold"
+        className="w-[128px] box-border px-1.5 py-1 rounded-full text-[11px] font-bold"
         style={{ border: `1px solid ${color}55`, background: `${color}18`, color }}
       >
         <option value="">—</option>
