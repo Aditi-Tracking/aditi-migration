@@ -20,6 +20,14 @@ export function canAccessIMS(permissions) {
   return permissions?.can_view_ims === 'true'
 }
 
+// Per-location access. Same permissive-by-default rule as Customer Mapping regions: if NONE of
+// the ims_location_* flags are 'true' the user sees all 4 locations; as soon as any is set,
+// only those are shown. (Frontend-only — the data comes from public Apps Script URLs.)
+export function getAllowedImsLocations(permissions) {
+  const allowed = IMS_LOCATIONS.filter((l) => permissions?.[`ims_location_${l.key}`] === 'true')
+  return allowed.length ? allowed : IMS_LOCATIONS
+}
+
 // ── Fetch + parse ────────────────────────────────────────────────────────────
 export async function fetchImsData(location) {
   const res = await fetch(apiUrlFor(location))

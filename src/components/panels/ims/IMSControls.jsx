@@ -1,4 +1,4 @@
-import { IMS_LOCATIONS, formatImsDate } from '../../../lib/ims'
+import { formatImsDate } from '../../../lib/ims'
 
 const STATUS_BUTTONS = [
   { key: 'all', label: 'All' },
@@ -10,7 +10,7 @@ const STATUS_BUTTONS = [
 // Ported from old-portal/js/ims.js's location <select> + _imsBuildDateFilter + search + the 4
 // status buttons. Approved fix (see IMSPanel.jsx): status buttons now drive the same shared
 // `filter` state the KPI tiles use, so they refresh the charts too — no longer table-only.
-export default function IMSControls({ location, onLocationChange, dateHeaders, dateIdx, todayIdx, onDateChange, search, onSearchChange, filter, onFilterChange }) {
+export default function IMSControls({ locations, location, onLocationChange, dateHeaders, dateIdx, todayIdx, onDateChange, search, onSearchChange, filter, onFilterChange }) {
   return (
     <div className="flex flex-col gap-2.5 rounded-2xl border border-border bg-surface p-3.5 mb-4">
       <div className="flex items-center gap-2 flex-wrap">
@@ -20,7 +20,7 @@ export default function IMSControls({ location, onLocationChange, dateHeaders, d
           onChange={(e) => onLocationChange(e.target.value)}
           className="rounded-md border border-primary/40 bg-surface-2 px-2.5 py-1.5 text-[12.5px] font-bold text-primary outline-none min-w-[160px]"
         >
-          {IMS_LOCATIONS.map((l) => (
+          {locations.map((l) => (
             <option key={l.key} value={l.key}>
               {l.label}
             </option>

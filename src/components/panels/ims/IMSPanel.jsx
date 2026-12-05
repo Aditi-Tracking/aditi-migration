@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { IMS_LOCATION_LABELS, computeImsKpis, computeMaxStock, effectiveDateIndex, fetchImsData, filterImsRows, findTodayIndex, formatImsDate, parseImsRows } from '../../../lib/ims'
+import { useAuth } from '../../../context/AuthContext'
+import { IMS_LOCATION_LABELS, getAllowedImsLocations, computeImsKpis, computeMaxStock, effectiveDateIndex, fetchImsData, filterImsRows, findTodayIndex, formatImsDate, parseImsRows } from '../../../lib/ims'
 import IMSKpiGrid from './IMSKpiGrid'
 import IMSCharts from './IMSCharts'
 import IMSControls from './IMSControls'
@@ -20,7 +21,9 @@ const REFRESH_MS = 5 * 60 * 1000
 // The static "Live" badge is intentionally NOT wired to real connection/error state — it's
 // decorative-only in production too.
 export default function IMSPanel() {
-  const [location, setLocation] = useState('hq')
+  const { permissions } = useAuth()
+  const allowedLocations = useMemo(() => getAllowedImsLocations(permissions), [permissions])
+  const [location, setLocation] = useState(() => allowedLocations[0].key)
   const [dateHeaders, setDateHeaders] = useState([])
   const [rows, setRows] = useState([])
   const [dateIdx, setDateIdx] = useState(-1)
@@ -66,7 +69,7 @@ export default function IMSPanel() {
   }
 
   function handleLocationChange(loc) {
-    if (loc === location) return
+    if (loc === location || !allowedLocations.some((l) => l.key === loc)) return
     setLocation(loc)
     setFilter('all')
     setSearch('')
@@ -124,6 +127,7 @@ export default function IMSPanel() {
           <IMSKpiGrid kpis={kpis} dateLabel={dateLabel} filter={filter} onFilterClick={setFilter} />
           <IMSCharts rows={filteredRows} effIdx={effIdx} dateLabel={dateLabel} />
           <IMSControls
+            locations={allowedLocations}
             location={location}
             onLocationChange={handleLocationChange}
             dateHeaders={dateHeaders}
