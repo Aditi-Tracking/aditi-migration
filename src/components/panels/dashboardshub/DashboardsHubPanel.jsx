@@ -158,6 +158,17 @@ const HUB_TILES = [
       </>
     ),
   },
+  {
+    id: 'ais140',
+    label: 'AIS 140',
+    icon: (
+      <>
+        <rect x="2" y="6" width="20" height="12" rx="2" />
+        <path d="M6 10h4M6 14h2" />
+        <circle cx="16" cy="12" r="2.5" />
+      </>
+    ),
+  },
 ]
 
 const DASHBOARDS_CHILDREN = NAV_ITEMS.find((i) => i.id === 'dashboardshub')?.children || []

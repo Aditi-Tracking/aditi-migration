@@ -20,6 +20,7 @@ import { canAccessEnterprise } from '../../lib/enterpriseLead'
 import { canAccessIMS } from '../../lib/ims'
 import { canAccessEnterpriseSolutions } from '../../lib/enterpriseSolutions'
 import { canAccessCollections } from '../../lib/collectionsDashboard'
+import { canAccessAIS140 } from '../../lib/ais140Dashboard'
 import { canAccessTender } from '../../lib/tenderDashboard'
 
 export const NAV_ITEMS = [
@@ -49,6 +50,7 @@ export const NAV_ITEMS = [
       { id: 'hremployee', label: 'HR Employee Master', visibility: 'hrEmployeePerm' },
       { id: 'taskdelegation', label: 'Task Delegation', visibility: 'taskDelegationAsync' },
       { id: 'tender', label: 'Tender & Project', visibility: 'tenderPerm' },
+      { id: 'ais140', label: 'AIS 140', visibility: 'ais140Perm' },
     ],
   },
   // Confirmed permanently dead in production, not a pending build — the standalone
@@ -183,6 +185,8 @@ export function isNavItemVisible(visibility, { currentUser, permissions, taskChe
       return canAccessEnterpriseSolutions(currentUser, permissions)
     case 'collectionsPerm':
       return canAccessCollections(currentUser, permissions)
+    case 'ais140Perm':
+      return canAccessAIS140(currentUser, permissions)
     case 'tenderPerm':
       return canAccessTender(currentUser, permissions)
     case 'leadCapturePerm':

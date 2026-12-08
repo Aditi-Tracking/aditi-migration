@@ -65,6 +65,7 @@ const EnterpriseLeadPanel = lazy(() => import('../panels/enterprise/EnterpriseLe
 const IMSPanel = lazy(() => import('../panels/ims/IMSPanel'))
 const EnterpriseSolutionsPanel = lazy(() => import('../panels/enterprisesolutions/EnterpriseSolutionsPanel'))
 const CollectionsDashboardPanel = lazy(() => import('../panels/collections/CollectionsDashboardPanel'))
+const AIS140DashboardPanel = lazy(() => import('../panels/ais140/AIS140DashboardPanel'))
 const TenderDashboardPanel = lazy(() => import('../panels/tender/TenderDashboardPanel'))
 
 const PANEL_COMPONENTS = {
@@ -92,6 +93,7 @@ const PANEL_COMPONENTS = {
   entsol: EnterpriseSolutionsPanel,
   collections: CollectionsDashboardPanel,
   tender: TenderDashboardPanel,
+  ais140: AIS140DashboardPanel,
   hr: HRPanel,
   sales: SalesPanel,
   aftersales: AfterSalesPanel,
