@@ -79,7 +79,7 @@ export default function TaskTable({
   }
 
   async function submitMarkDone(row) {
-    if (taskRequiresAttachment(row.task) && !hasAttachment(row)) {
+    if (taskRequiresAttachment(row) && !hasAttachment(row)) {
       alert('📎 This task cannot be marked Done without the mandatory attachment! Please upload a file/PDF in the 📎 column first.')
       setMarkDoneRowId(null)
       return
@@ -180,7 +180,7 @@ export default function TaskTable({
         {rows.map((row) => {
           const done = isDone(row)
           const ongoing = !done && isOngoing(row)
-          const needsAttach = taskRequiresAttachment(row.task)
+          const needsAttach = taskRequiresAttachment(row)
           const attachMissing = needsAttach && !hasAttachment(row)
           const saving = savingId === row.id
 

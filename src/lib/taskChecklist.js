@@ -74,9 +74,19 @@ export function normalizeTaskName(s) {
   return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ')
 }
 
-export function taskRequiresAttachment(taskName) {
-  const norm = normalizeTaskName(taskName)
-  return !!norm && MANDATORY_ATTACHMENT_TASKS.includes(norm)
+// Pranali (Emp_id 15) and Ankita Singh (Emp_id 78): EVERY task needs an attachment, but only for
+// tasks planned on or after this date (rollout was "from tomorrow" = 12 Dec 2026) — earlier tasks
+// keep behaving exactly as before, so nothing already Done flips back to Pending. Matched by
+// Emp_id, not name, since the names in Employee_details are "Pranali" / "Ankita Singh".
+export const ATTACHMENT_ALL_TASKS_EMP_IDS = ['15', '78']
+export const ATTACHMENT_ALL_TASKS_FROM = '2026-12-12'
+
+// Takes the checklist ROW (not just the task name) because the rule now also depends on who the
+// task belongs to and its planned date.
+export function taskRequiresAttachment(row) {
+  const norm = normalizeTaskName(row?.task)
+  if (norm && MANDATORY_ATTACHMENT_TASKS.includes(norm)) return true
+  return ATTACHMENT_ALL_TASKS_EMP_IDS.includes(String(row?.empId || '').trim()) && !!row?.plannedRaw && row.plannedRaw >= ATTACHMENT_ALL_TASKS_FROM
 }
 
 export function hasAttachment(row) {
@@ -89,7 +99,7 @@ export function hasAttachment(row) {
 // with no upload still displays as Pending.
 export function isDone(row) {
   if (!row?.actual) return false
-  if (taskRequiresAttachment(row.task) && !hasAttachment(row)) return false
+  if (taskRequiresAttachment(row) && !hasAttachment(row)) return false
   return true
 }
 
