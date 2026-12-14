@@ -74,19 +74,27 @@ export function normalizeTaskName(s) {
   return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ')
 }
 
-// Pranali (Emp_id 15) and Ankita Singh (Emp_id 78): EVERY task needs an attachment, but only for
-// tasks planned on or after this date (rollout was "from tomorrow" = 12 Dec 2026) — earlier tasks
-// keep behaving exactly as before, so nothing already Done flips back to Pending. Matched by
-// Emp_id, not name, since the names in Employee_details are "Pranali" / "Ankita Singh".
-export const ATTACHMENT_ALL_TASKS_EMP_IDS = ['15', '78']
-export const ATTACHMENT_ALL_TASKS_FROM = '2026-12-12'
+// People whose EVERY task needs an attachment, each with the first planned date it applies to —
+// earlier tasks keep behaving exactly as before, so nothing already Done flips back to Pending.
+// Matched by Emp_id, not name (Employee_details names are "Pranali", "Ankita Singh", "Surya",
+// "Jaya", "Ashish" [the Accounts/HeadOffice one — a second Ashish, Emp_id 92, is a Goa Service
+// Engineer and is NOT included], "Animesh Bhopale").
+export const ATTACHMENT_ALL_TASKS_FROM_BY_EMP = {
+  15: '2026-12-12', // Pranali
+  78: '2026-12-12', // Ankita Singh
+  104: '2026-12-15', // Animesh Bhopale
+  14: '2026-12-15', // Ashish (Accounts)
+  11: '2026-12-15', // Surya
+  12: '2026-12-15', // Jaya
+}
 
 // Takes the checklist ROW (not just the task name) because the rule now also depends on who the
 // task belongs to and its planned date.
 export function taskRequiresAttachment(row) {
   const norm = normalizeTaskName(row?.task)
   if (norm && MANDATORY_ATTACHMENT_TASKS.includes(norm)) return true
-  return ATTACHMENT_ALL_TASKS_EMP_IDS.includes(String(row?.empId || '').trim()) && !!row?.plannedRaw && row.plannedRaw >= ATTACHMENT_ALL_TASKS_FROM
+  const from = ATTACHMENT_ALL_TASKS_FROM_BY_EMP[String(row?.empId || '').trim()]
+  return !!from && !!row?.plannedRaw && row.plannedRaw >= from
 }
 
 export function hasAttachment(row) {
