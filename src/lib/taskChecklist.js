@@ -76,12 +76,11 @@ export function normalizeTaskName(s) {
 
 // People whose EVERY task needs an attachment, each with the first planned date it applies to —
 // earlier tasks keep behaving exactly as before, so nothing already Done flips back to Pending.
-// Matched by Emp_id, not name (Employee_details names are "Pranali", "Ankita Singh", "Surya",
+// Matched by Emp_id, not name (Employee_details names are "Ankita Singh", "Surya",
 // "Jaya", "Ashish" [the Accounts/HeadOffice one — a second Ashish, Emp_id 92, is a Goa Service
 // Engineer and is NOT included]). Animesh Bhopale (104), Ashish (Goa, 92) and Guggilla Girish (116)
-// are deliberately NOT here: they only need the tasks already on MANDATORY_ATTACHMENT_TASKS.
+// and Pranali (15, rule removed on request) are deliberately NOT here: they only need the tasks already on MANDATORY_ATTACHMENT_TASKS.
 export const ATTACHMENT_ALL_TASKS_FROM_BY_EMP = {
-  15: '2026-12-12', // Pranali
   78: '2026-12-12', // Ankita Singh
   14: '2026-12-15', // Ashish (Accounts)
   11: '2026-12-15', // Surya
