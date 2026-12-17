@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime-D3jfb0Ew.js";import{t}from"./CNSectionPanel-aH_cbi8b.js";var n=e();function r(){return(0,n.jsx)(t,{sectionName:`IT Admin`,title:`IT & Admin`,breadcrumb:`Home › IT & Admin`})}export{r as default};
